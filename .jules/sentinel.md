@@ -1,0 +1,4 @@
+## 2024-05-22 - Extracted Hardcoded Supabase Secrets to Environment Variables
+**Vulnerability:** Supabase API URLs, Anon Keys, Publishable Keys, and JWT Bearer Tokens were hardcoded in multiple Dart source files including `services.dart`, `support_monitor_screen.dart`, `email_management_screen.dart`, `delivery_applications_service.dart`, and `kitchen_applications_service.dart`.
+**Learning:** Hardcoding credentials in source code exposes backend infrastructure (like Supabase Edge Functions and the Support DB) to unauthorized access if the source code or the client application is decompiled or leaked. The technical debt existed because it was convenient for debugging but failed to implement proper `.env` configuration.
+**Prevention:** Always use environment variables (e.g. `flutter_dotenv` with `.env` files) and retrieve them dynamically at runtime with fallback placeholders to prevent leaking sensitive API keys in the source tree.
