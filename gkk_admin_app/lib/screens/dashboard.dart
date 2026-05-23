@@ -20,6 +20,141 @@ class _DashboardScreenState extends State<DashboardScreen>
   late List<Animation<double>> _cardAnimations;
   final ImagePicker _picker = ImagePicker();
 
+  static const List<_ServiceData> _services = [
+    _ServiceData(
+      title: 'Authentication',
+      subtitle: 'Kitchens & Delivery',
+      icon: Icons.verified_user,
+      gradient: LinearGradient(
+        colors: [Color(0xFF2da832), Color(0xFF4DBF55)],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ),
+      route: '/auth',
+    ),
+    _ServiceData(
+      title: 'Kitchen Apps',
+      subtitle: 'Approve Registrations',
+      icon: Icons.storefront,
+      gradient: LinearGradient(
+        colors: [Color(0xFFE65100), Color(0xFFFF9800)],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ),
+      route: '/kitchen_applications',
+    ),
+    _ServiceData(
+      title: 'Kitchens',
+      subtitle: 'Manage Menus & Profiles',
+      icon: Icons.restaurant,
+      gradient: LinearGradient(
+        colors: [Color(0xFFc2941b), Color(0xFFE5B84B)],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ),
+      route: '/kitchens',
+    ),
+    _ServiceData(
+      title: 'Delivery Apps',
+      subtitle: 'Approve Registrations',
+      icon: Icons.delivery_dining,
+      gradient: LinearGradient(
+        colors: [Color(0xFF2da832), Color(0xFF4DBF55)],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ),
+      route: '/delivery_applications',
+    ),
+    _ServiceData(
+      title: 'Users',
+      subtitle: 'Profiles & Tokens',
+      icon: Icons.people,
+      gradient: LinearGradient(
+        colors: [Color(0xFF2da832), Color(0xFF4DBF55)],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ),
+      route: '/users',
+    ),
+    _ServiceData(
+      title: 'Delivery Fleet',
+      subtitle: 'Agents & Logs',
+      icon: Icons.delivery_dining,
+      gradient: LinearGradient(
+        colors: [Color(0xFFc2941b), Color(0xFFE5B84B)],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ),
+      route: '/delivery',
+    ),
+    _ServiceData(
+      title: 'Notifier',
+      subtitle: 'Push Notifications',
+      icon: Icons.notifications_active,
+      gradient: LinearGradient(
+        colors: [Color(0xFF2da832), Color(0xFF4ADE80)],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ),
+      route: '/notifier',
+    ),
+    _ServiceData(
+      title: 'Banner Manager',
+      subtitle: 'Home Carousel Cards',
+      icon: Icons.view_carousel,
+      gradient: LinearGradient(
+        colors: [Color(0xFFc2941b), Color(0xFFE5B84B)],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ),
+      route: '/banners',
+    ),
+    _ServiceData(
+      title: 'Customer Tickets',
+      subtitle: 'Support Monitor',
+      icon: Icons.support_agent,
+      gradient: LinearGradient(
+        colors: [Color(0xFF2da832), Color(0xFF4ADE80)],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ),
+      route: '/support_monitor',
+    ),
+    _ServiceData(
+      title: 'Agent Control',
+      subtitle: 'Manage & Revoke',
+      icon: Icons.admin_panel_settings,
+      gradient: LinearGradient(
+        colors: [Color(0xFFc2941b), Color(0xFFE5B84B)],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ),
+      route: '/agent_management',
+    ),
+    _ServiceData(
+      title: 'Coupons',
+      subtitle: 'Discount Codes',
+      icon: Icons.local_offer,
+      gradient: LinearGradient(
+        colors: [Color(0xFF2da832), Color(0xFF4ADE80)],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ),
+      route: '/coupons',
+    ),
+    _ServiceData(
+      title: 'Email Users',
+      subtitle: 'Send Messages',
+      icon: Icons.email,
+      gradient: LinearGradient(
+        colors: [Color(0xFFc2941b), Color(0xFFE5B84B)],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ),
+      route: '/emails',
+    ),
+  ];
+
   @override
   void initState() {
     super.initState();
@@ -446,141 +581,6 @@ class _DashboardScreenState extends State<DashboardScreen>
   }
 
   Widget _buildServicesGrid(bool isDark) {
-    final services = [
-      _ServiceData(
-        title: 'Authentication',
-        subtitle: 'Kitchens & Delivery',
-        icon: Icons.verified_user,
-        gradient: const LinearGradient(
-          colors: [Color(0xFF2da832), Color(0xFF4DBF55)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        route: '/auth',
-      ),
-      _ServiceData(
-        title: 'Kitchen Apps',
-        subtitle: 'Approve Registrations',
-        icon: Icons.storefront,
-        gradient: const LinearGradient(
-          colors: [Color(0xFFE65100), Color(0xFFFF9800)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        route: '/kitchen_applications',
-      ),
-      _ServiceData(
-        title: 'Kitchens',
-        subtitle: 'Manage Menus & Profiles',
-        icon: Icons.restaurant,
-        gradient: const LinearGradient(
-          colors: [Color(0xFFc2941b), Color(0xFFE5B84B)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        route: '/kitchens',
-      ),
-      _ServiceData(
-        title: 'Delivery Apps',
-        subtitle: 'Approve Registrations',
-        icon: Icons.delivery_dining,
-        gradient: const LinearGradient(
-          colors: [Color(0xFF2da832), Color(0xFF4DBF55)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        route: '/delivery_applications',
-      ),
-      _ServiceData(
-        title: 'Users',
-        subtitle: 'Profiles & Tokens',
-        icon: Icons.people,
-        gradient: const LinearGradient(
-          colors: [Color(0xFF2da832), Color(0xFF4DBF55)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        route: '/users',
-      ),
-      _ServiceData(
-        title: 'Delivery Fleet',
-        subtitle: 'Agents & Logs',
-        icon: Icons.delivery_dining,
-        gradient: const LinearGradient(
-          colors: [Color(0xFFc2941b), Color(0xFFE5B84B)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        route: '/delivery',
-      ),
-      _ServiceData(
-        title: 'Notifier',
-        subtitle: 'Push Notifications',
-        icon: Icons.notifications_active,
-        gradient: const LinearGradient(
-          colors: [Color(0xFF2da832), Color(0xFF4ADE80)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        route: '/notifier',
-      ),
-      _ServiceData(
-        title: 'Banner Manager',
-        subtitle: 'Home Carousel Cards',
-        icon: Icons.view_carousel,
-        gradient: const LinearGradient(
-          colors: [Color(0xFFc2941b), Color(0xFFE5B84B)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        route: '/banners',
-      ),
-      _ServiceData(
-        title: 'Customer Tickets',
-        subtitle: 'Support Monitor',
-        icon: Icons.support_agent,
-        gradient: const LinearGradient(
-          colors: [Color(0xFF2da832), Color(0xFF4ADE80)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        route: '/support_monitor',
-      ),
-      _ServiceData(
-        title: 'Agent Control',
-        subtitle: 'Manage & Revoke',
-        icon: Icons.admin_panel_settings,
-        gradient: const LinearGradient(
-          colors: [Color(0xFFc2941b), Color(0xFFE5B84B)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        route: '/agent_management',
-      ),
-      _ServiceData(
-        title: 'Coupons',
-        subtitle: 'Discount Codes',
-        icon: Icons.local_offer,
-        gradient: const LinearGradient(
-          colors: [Color(0xFF2da832), Color(0xFF4ADE80)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        route: '/coupons',
-      ),
-      _ServiceData(
-        title: 'Email Users',
-        subtitle: 'Send Messages',
-        icon: Icons.email,
-        gradient: const LinearGradient(
-          colors: [Color(0xFFc2941b), Color(0xFFE5B84B)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        route: '/emails',
-      ),
-    ];
-
     return SliverPadding(
       padding: const EdgeInsets.symmetric(horizontal: 24),
       sliver: SliverGrid(
@@ -591,7 +591,7 @@ class _DashboardScreenState extends State<DashboardScreen>
           mainAxisSpacing: 16,
         ),
         delegate: SliverChildBuilderDelegate((context, index) {
-          final service = services[index];
+          final service = _services[index];
           return FadeTransition(
             opacity: _cardAnimations.length > index
                 ? _cardAnimations[index]
@@ -610,7 +610,7 @@ class _DashboardScreenState extends State<DashboardScreen>
               child: _buildServiceCard(service, isDark),
             ),
           );
-        }, childCount: services.length),
+        }, childCount: _services.length),
       ),
     );
   }
@@ -681,7 +681,7 @@ class _ServiceData {
   final Gradient gradient;
   final String route;
 
-  _ServiceData({
+  const _ServiceData({
     required this.title,
     required this.subtitle,
     required this.icon,
