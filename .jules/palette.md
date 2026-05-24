@@ -1,0 +1,3 @@
+## 2024-05-24 - Accessibility (a11y) pattern for app bar actions in Flutter
+**Learning:** Tooltips on `IconButton` widgets in Flutter act as the equivalent of `aria-label`s for screen readers. Unlike standard web DOM elements where `aria-label` is required, Flutter's rendering tree explicitly maps the `tooltip` property string to semantics nodes for accessibility.
+**Action:** Always provide descriptive `tooltip` properties to all icon-only `IconButton` instances, especially within core application structures like the top `AppBar`, to ensure screen readers can announce the action accurately and desktop/web users receive hover hints.
