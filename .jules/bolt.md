@@ -1,0 +1,3 @@
+## 2024-05-24 - Supabase Count Option Syntax
+**Learning:** In Supabase Dart SDK v2.x, using `.count(CountOption.exact)` directly executes the query and returns a `Future<int>`, instead of returning a query builder that you can later extract a `.count` property from. Attempting to chain `.select()` and then `.count` in ways valid in older or JS SDKs leads to Dart compilation errors (`A value of type 'PostgrestResponse<PostgrestList>' can't be assigned to a variable of type 'int'`).
+**Action:** When aggregating records natively in Supabase Dart, strictly use `await supabase.from('table').count(CountOption.exact).eq('field', 'value')` to fetch an `int` directly, bypassing `.select()` entirely.
