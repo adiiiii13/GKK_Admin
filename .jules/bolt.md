@@ -1,0 +1,3 @@
+## 2024-05-26 - Resolving N+1 and O(N) Supabase Aggregations
+**Learning:** In Supabase Dart SDK v2.x, `.count(CountOption.exact)` directly executes and returns a `Future<int>` without needing a `.select()`. Doing `.select().count()` or trying to read the property causes compilation issues. Also, resolving N+1 loops where multiple items are fetched sequentially should be done using `.inFilter('id', ids)` (suppressing deprecation with `// ignore: deprecated_member_use`) rather than `.in_()` which is not defined.
+**Action:** Always prefer `Future.wait` with `.count(CountOption.exact)` for counting instead of O(N) local aggregation, and use `.inFilter` for O(1) batch query conversions instead of looping queries sequentially over collections.
