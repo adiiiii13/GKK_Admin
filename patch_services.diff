@@ -1,0 +1,17 @@
+--- gkk_admin_app/lib/services/services.dart
++++ gkk_admin_app/lib/services/services.dart
+@@ -75,10 +75,10 @@
+   Future<void> init() async {
+-    // HARDCODED CREDENTIALS FOR DEBUGGING (GKK Basic - SAME KEY AS USER APP)
+-    const url = 'https://mwnpwuxrbaousgwgoyco.supabase.co';
+-    const key = 'sb_publishable_FKT03rJkxcGCSjXCV2xfeA_bX1jmJD8';
++    final url = dotenv.env['SUPABASE_URL'] ?? 'https://placeholder.supabase.co';
++    final key = dotenv.env['SUPABASE_ANON_KEY'] ?? 'placeholder';
+
+     try {
+       _client = SupabaseClient(url, key);
+-      debugPrint('✅ MainDatabaseService initialized with HARDCODED credentials');
++      debugPrint('✅ MainDatabaseService initialized successfully');
+     } catch (e) {
+       debugPrint('❌ MainDatabaseService init error: $e');
+     }
