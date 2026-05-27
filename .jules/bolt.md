@@ -1,0 +1,3 @@
+## 2024-05-27 - N+1 Bottlenecks in Flutter/Supabase Loops
+**Learning:** Found an N+1 performance bottleneck in Flutter's `AgentManagementScreen` where Supabase queries were executed sequentially within a loop. Because Supabase operates over HTTP instead of direct TCP sockets like traditional DBs, loop-based sequential fetches suffer from immense HTTP round-trip latency overhead (causing UI blockages).
+**Action:** Always replace loop-based queries in Supabase with batched operations using the `.inFilter()` function to constrain queries to O(1) network requests, minimizing connection latency regardless of dataset size.
