@@ -1,0 +1,3 @@
+## 2024-05-29 - Missing tooltips on critical icon buttons
+**Learning:** Found multiple critical path `IconButton`s (like logout, theme switch, password toggle) that were completely missing `tooltip` properties. In Flutter, `tooltip` not only provides hover text for mouse users but is automatically mapped to accessibility labels for screen readers. This makes it structurally equivalent to `aria-label` in web dev. Without them, core functions are inaccessible.
+**Action:** When implementing new icon-only buttons in Flutter, always ensure `tooltip:` is provided immediately. Regularly scan via `grep` for `IconButton(` missing a `tooltip:` property to catch these regressions quickly.
