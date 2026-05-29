@@ -1,0 +1,3 @@
+## 2024-05-29 - Optimize counting queries using Supabase database-side aggregations
+**Learning:** Using `.select()` to fetch all rows into memory and iterating locally just to count subsets by status (e.g., active, closed) creates an O(N) memory and network bottleneck, especially for large tables like `support_tickets`. Supabase Dart SDK v2.x `.count(CountOption.exact)` chained with filters executes directly and returns a `Future<int>`, which is much more efficient.
+**Action:** Use `.count(CountOption.exact)` in parallel with `Future.wait` when multiple aggregates are needed instead of fetching full lists with `.select()` and counting locally.
