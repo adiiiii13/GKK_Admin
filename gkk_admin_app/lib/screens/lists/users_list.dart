@@ -60,11 +60,12 @@ class _UsersListScreenState extends State<UsersListScreen> {
         foregroundColor: Colors.white,
         elevation: 0,
         actions: [
-          IconButton(icon: const Icon(Icons.refresh), onPressed: _loadUsers),
+          IconButton(icon: const Icon(Icons.refresh), tooltip: 'Refresh users', onPressed: _loadUsers),
           Builder(
             builder: (buttonContext) {
               return IconButton(
                 icon: Icon(isDark ? Icons.light_mode : Icons.dark_mode),
+                tooltip: isDark ? 'Switch to light mode' : 'Switch to dark mode',
                 onPressed: () {
                   final box = buttonContext.findRenderObject() as RenderBox;
                   final position = box.localToGlobal(
