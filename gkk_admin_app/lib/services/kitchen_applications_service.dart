@@ -281,18 +281,17 @@ GharKaKhana Admin Team''';
     try {
       if (_supabase == null) return {'PENDING': 0, 'APPROVED': 0, 'REJECTED': 0};
 
-      final data = await _supabase!
-          .from('kitchen_applications')
-          .select('status');
+      final results = await Future.wait([
+        _supabase!.from('kitchen_applications').count(CountOption.exact).eq('status', 'PENDING'),
+        _supabase!.from('kitchen_applications').count(CountOption.exact).eq('status', 'APPROVED'),
+        _supabase!.from('kitchen_applications').count(CountOption.exact).eq('status', 'REJECTED'),
+      ]);
 
-      final counts = <String, int>{'PENDING': 0, 'APPROVED': 0, 'REJECTED': 0};
-      for (final row in data as List) {
-        final status = row['status'] as String?;
-        if (status != null && counts.containsKey(status)) {
-          counts[status] = (counts[status] ?? 0) + 1;
-        }
-      }
-      return counts;
+      return {
+        'PENDING': results[0],
+        'APPROVED': results[1],
+        'REJECTED': results[2],
+      };
     } catch (e) {
       debugPrint('❌ Get counts error: $e');
       return {'PENDING': 0, 'APPROVED': 0, 'REJECTED': 0};

@@ -279,18 +279,19 @@ Ghar Ka Khana Admin Team''';
     try {
       if (_supabase == null) return {'pending': 0, 'underReview': 0, 'verified': 0, 'rejected': 0};
 
-      final data = await _supabase!
-          .from('delivery_profiles')
-          .select('verification_status');
+      final results = await Future.wait([
+        _supabase!.from('delivery_profiles').count(CountOption.exact).eq('verification_status', 'pending'),
+        _supabase!.from('delivery_profiles').count(CountOption.exact).eq('verification_status', 'underReview'),
+        _supabase!.from('delivery_profiles').count(CountOption.exact).eq('verification_status', 'verified'),
+        _supabase!.from('delivery_profiles').count(CountOption.exact).eq('verification_status', 'rejected'),
+      ]);
 
-      final counts = <String, int>{'pending': 0, 'underReview': 0, 'verified': 0, 'rejected': 0};
-      for (final row in data as List) {
-        final status = row['verification_status'] as String?;
-        if (status != null && counts.containsKey(status)) {
-          counts[status] = (counts[status] ?? 0) + 1;
-        }
-      }
-      return counts;
+      return {
+        'pending': results[0],
+        'underReview': results[1],
+        'verified': results[2],
+        'rejected': results[3],
+      };
     } catch (e) {
       debugPrint('❌ Get counts error: $e');
       return {'pending': 0, 'underReview': 0, 'verified': 0, 'rejected': 0};
