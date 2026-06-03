@@ -60,7 +60,11 @@ class _KitchensListScreenState extends State<KitchensListScreen> {
         foregroundColor: Colors.white,
         elevation: 0,
         actions: [
-          IconButton(icon: const Icon(Icons.refresh), onPressed: _loadKitchens),
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            onPressed: _loadKitchens,
+            tooltip: 'Refresh kitchens',
+          ),
           Builder(
             builder: (buttonContext) {
               return IconButton(
@@ -72,6 +76,9 @@ class _KitchensListScreenState extends State<KitchensListScreen> {
                   );
                   ThemeSwitcher.of(context).toggleTheme(position);
                 },
+                tooltip: isDark
+                    ? 'Switch to light mode'
+                    : 'Switch to dark mode',
               );
             },
           ),
