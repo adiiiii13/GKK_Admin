@@ -422,12 +422,14 @@ class _DashboardScreenState extends State<DashboardScreen>
                 );
                 ThemeSwitcher.of(context).toggleTheme(position);
               },
+              tooltip: isDark ? 'Switch to light mode' : 'Switch to dark mode',
             );
           },
         ),
         IconButton(
           icon: const Icon(Icons.logout, color: Color(0xFFE63946)),
           onPressed: _logout,
+          tooltip: 'Logout',
         ),
         const SizedBox(width: 8),
       ],
@@ -985,6 +987,7 @@ class ProfileAndServicesDelegate extends SliverPersistentHeaderDelegate {
                                             : Colors.grey.shade400,
                                       ),
                                       onPressed: onEditTap,
+                                      tooltip: 'Edit Profile',
                                     ),
                                   ],
                                 ),

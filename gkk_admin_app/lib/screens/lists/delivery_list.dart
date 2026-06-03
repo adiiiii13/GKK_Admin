@@ -60,7 +60,11 @@ class _DeliveryListScreenState extends State<DeliveryListScreen> {
         foregroundColor: Colors.white,
         elevation: 0,
         actions: [
-          IconButton(icon: const Icon(Icons.refresh), onPressed: _loadAgents),
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            onPressed: _loadAgents,
+            tooltip: 'Refresh delivery agents',
+          ),
           Builder(
             builder: (buttonContext) {
               return IconButton(
@@ -72,6 +76,9 @@ class _DeliveryListScreenState extends State<DeliveryListScreen> {
                   );
                   ThemeSwitcher.of(context).toggleTheme(position);
                 },
+                tooltip: isDark
+                    ? 'Switch to light mode'
+                    : 'Switch to dark mode',
               );
             },
           ),
