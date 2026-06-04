@@ -6,13 +6,21 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+const smtpUser = process.env.SMTP_USERNAME;
+const smtpPass = process.env.SMTP_PASSWORD;
+
+if (!smtpUser || !smtpPass) {
+  console.error('CRITICAL: SMTP_USERNAME and SMTP_PASSWORD environment variables are required.');
+  process.exit(1);
+}
+
 const transporter = nodemailer.createTransport({
   host: 'smtp.gmail.com',
   port: 587,
   secure: false,
   auth: {
-    user: 'gharkakhanasupport@gmail.com',
-    pass: 'tfkq jmwv dzoh rxrd',
+    user: smtpUser,
+    pass: smtpPass,
   },
 });
 
