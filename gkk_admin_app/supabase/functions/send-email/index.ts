@@ -27,9 +27,13 @@ async function sendCommand(writer: WritableStreamDefaultWriter<Uint8Array>, comm
 async function sendEmailViaSMTP(to: string, subject: string, body: string): Promise<void> {
   const hostname = "smtp.gmail.com";
   const port = 465;
-  const username = "gharkakhanasupport@gmail.com";
-  const password = "tfkq jmwv dzoh rxrd";
+  const username = Deno.env.get("SMTP_USERNAME");
+  const password = Deno.env.get("SMTP_PASSWORD");
   const from = "Ghar Ka Khana <gharkakhanasupport@gmail.com>";
+
+  if (!username || !password) {
+    throw new Error("SMTP credentials are not configured in environment variables.");
+  }
 
   // Connect with TLS
   const conn = await Deno.connectTls({ hostname, port });
