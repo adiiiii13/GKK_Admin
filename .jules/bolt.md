@@ -1,0 +1,3 @@
+## 2024-05-24 - Supabase Count Queries
+**Learning:** Identified an anti-pattern in `gkk_admin_app` where full lists of records are fetched with `.select()` and iterated locally in memory just to count occurrences (e.g., ticket statuses). Also, in Supabase Dart SDK v2.x, calling `.count(CountOption.exact)` directly executes the query and returns a `Future<int>`, not a response object.
+**Action:** Use database-side aggregates via parallel `.count(CountOption.exact)` queries with `Future.wait()` instead of fetching full lists with `.select()` when only counts are needed, to prevent O(N) memory and network bottlenecks.
