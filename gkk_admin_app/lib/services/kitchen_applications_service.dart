@@ -279,20 +279,32 @@ GharKaKhana Admin Team''';
   /// Get counts by status (for dashboard)
   Future<Map<String, int>> getStatusCounts() async {
     try {
-      if (_supabase == null) return {'PENDING': 0, 'APPROVED': 0, 'REJECTED': 0};
-
-      final data = await _supabase!
-          .from('kitchen_applications')
-          .select('status');
-
-      final counts = <String, int>{'PENDING': 0, 'APPROVED': 0, 'REJECTED': 0};
-      for (final row in data as List) {
-        final status = row['status'] as String?;
-        if (status != null && counts.containsKey(status)) {
-          counts[status] = (counts[status] ?? 0) + 1;
-        }
+      if (_supabase == null) {
+        return {'PENDING': 0, 'APPROVED': 0, 'REJECTED': 0};
       }
-      return counts;
+
+      final pendingFuture = _supabase!
+          .from('kitchen_applications')
+          .count(CountOption.exact)
+          .eq('status', 'PENDING');
+
+      final approvedFuture = _supabase!
+          .from('kitchen_applications')
+          .count(CountOption.exact)
+          .eq('status', 'APPROVED');
+
+      final rejectedFuture = _supabase!
+          .from('kitchen_applications')
+          .count(CountOption.exact)
+          .eq('status', 'REJECTED');
+
+      final results = await Future.wait([pendingFuture, approvedFuture, rejectedFuture]);
+
+      return {
+        'PENDING': results[0],
+        'APPROVED': results[1],
+        'REJECTED': results[2],
+      };
     } catch (e) {
       debugPrint('❌ Get counts error: $e');
       return {'PENDING': 0, 'APPROVED': 0, 'REJECTED': 0};
