@@ -8,6 +8,7 @@ import 'package:crypto/crypto.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:device_info_plus/device_info_plus.dart';
+import 'package:bcrypt/bcrypt.dart';
 
 /// Admin model for authentication
 class AdminUser {
@@ -92,8 +93,13 @@ class SupabaseAuthService extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Hash password using SHA-256
+  /// Hash password using bcrypt
   String _hashPassword(String password) {
+    return BCrypt.hashpw(password, BCrypt.gensalt());
+  }
+
+  /// Hash password using SHA-256 (Legacy, for migration)
+  String _hashLegacyPassword(String password) {
     final bytes = utf8.encode(password);
     final digest = sha256.convert(bytes);
     return digest.toString();
@@ -241,11 +247,39 @@ class SupabaseAuthService extends ChangeNotifier {
         return (success: false, message: 'Your admin access has been revoked.');
       }
 
-      // Verify password (compare SHA256 hash)
-      final hashedPassword = _hashPassword(password);
-      if (result['password_hash'] != hashedPassword) {
+      // Verify password
+      bool isPasswordValid = false;
+      bool needsHashMigration = false;
+
+      try {
+        if (BCrypt.checkpw(password, result['password_hash'])) {
+          isPasswordValid = true;
+        }
+      } catch (e) {
+        // If not a bcrypt hash, it might throw, fallback to legacy
+      }
+
+      if (!isPasswordValid) {
+        // Fallback to legacy SHA-256 hash verification
+        final legacyHashedPassword = _hashLegacyPassword(password);
+        if (result['password_hash'] == legacyHashedPassword) {
+          isPasswordValid = true;
+          needsHashMigration = true;
+        }
+      }
+
+      if (!isPasswordValid) {
         debugPrint('Password mismatch for ${result['id']}');
         return (success: false, message: 'Incorrect password');
+      }
+
+      if (needsHashMigration) {
+        // Migrate to bcrypt
+        final newHashedPassword = _hashPassword(password);
+        await _supabase!
+            .from('admins')
+            .update({'password_hash': newHashedPassword})
+            .eq('id', result['id']);
       }
 
       // Create local admin user
@@ -290,19 +324,10 @@ class SupabaseAuthService extends ChangeNotifier {
     String phone,
     String password,
   ) async {
-    if (phone == '9876543210' && password == 'admin123') {
-      _currentAdmin = AdminUser(
-        id: 'local_admin',
-        phone: phone,
-        name: 'Admin',
-        createdAt: DateTime.now(),
-      );
-      await _cacheAdmin(_currentAdmin!);
-      await _prefs.setBool('isLoggedIn', true);
-      notifyListeners();
-      return (success: true, message: 'Login successful (offline mode)');
-    }
-    return (success: false, message: 'Invalid credentials');
+    return (
+      success: false,
+      message: 'Offline login is disabled for security reasons.',
+    );
   }
 
   /// Logout
