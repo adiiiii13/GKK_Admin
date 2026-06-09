@@ -30,24 +30,34 @@ class _AgentDetailScreenState extends State<AgentDetailScreen> {
     try {
       final agentId = widget.agent['id'];
 
-      final allTickets = await widget.supportClient
-          .from('support_tickets')
-          .select('id, status')
-          .eq('agent_id', agentId);
-
-      int solved = 0;
-      int active = 0;
-
-      for (var ticket in allTickets) {
-        if (ticket['status'] == 'closed') solved++;
-        if (ticket['status'] == 'active') active++;
-      }
+      // Optimize: Instead of fetching full rows to count locally, perform
+      // parallel database-side aggregate queries with CountOption.exact.
+      // This prevents O(N) network transfer and memory usage bottlenecks.
+      final counts = await Future.wait([
+        widget.supportClient
+            .from('support_tickets')
+            .select()
+            .eq('agent_id', agentId)
+            .eq('status', 'closed')
+            .count(CountOption.exact),
+        widget.supportClient
+            .from('support_tickets')
+            .select()
+            .eq('agent_id', agentId)
+            .eq('status', 'active')
+            .count(CountOption.exact),
+        widget.supportClient
+            .from('support_tickets')
+            .select()
+            .eq('agent_id', agentId)
+            .count(CountOption.exact),
+      ]);
 
       if (mounted) {
         setState(() {
-          _ticketsSolved = solved;
-          _ticketsActive = active;
-          _ticketsTotal = allTickets.length;
+          _ticketsSolved = counts[0].count;
+          _ticketsActive = counts[1].count;
+          _ticketsTotal = counts[2].count;
           _isLoading = false;
         });
       }
