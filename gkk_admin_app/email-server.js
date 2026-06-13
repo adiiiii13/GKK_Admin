@@ -11,13 +11,17 @@ const transporter = nodemailer.createTransport({
   port: 587,
   secure: false,
   auth: {
-    user: 'gharkakhanasupport@gmail.com',
-    pass: 'tfkq jmwv dzoh rxrd',
+    user: process.env.SMTP_USERNAME,
+    pass: process.env.SMTP_PASSWORD,
   },
 });
 
 app.post('/send-email', async (req, res) => {
   try {
+    if (!process.env.SMTP_USERNAME || !process.env.SMTP_PASSWORD) {
+      return res.status(500).json({ success: false, error: 'SMTP credentials not configured' });
+    }
+
     const { to, subject, body } = req.body;
 
     if (!to || !subject || !body) {
