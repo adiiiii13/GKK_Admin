@@ -1,0 +1,39 @@
+--- a/lib/services/delivery_applications_service.dart
++++ b/lib/services/delivery_applications_service.dart
+@@ -62,7 +62,9 @@ class DeliveryApplicationsService extends ChangeNotifier {
+         'rejection_reason': reason,
+       });
+
+-      if (error != null) throw error;
++      if (error != null) {
++        throw error;
++      }
+       return (success: true, message: 'Application rejected');
+     } catch (e) {
+       return (success: false, message: e.toString());
+@@ -293,7 +295,9 @@ class DeliveryApplicationsService extends ChangeNotifier {
+       final counts = <String, int>{'pending': 0, 'underReview': 0, 'verified': 0, 'rejected': 0};
+       for (final row in data as List) {
+         final status = row['verification_status'] as String?;
+-        if (status != null && counts.containsKey(status)) {
+-          counts[status] = (counts[status] ?? 0) + 1;
+-        }
++        if (status != null && counts.containsKey(status)) {
++          counts[status] = (counts[status] ?? 0) + 1;
++        }
+       }
+       return counts;
+--- a/lib/services/kitchen_applications_service.dart
++++ b/lib/services/kitchen_applications_service.dart
+@@ -295,7 +295,9 @@ class KitchenApplicationsService extends ChangeNotifier {
+       final counts = <String, int>{'PENDING': 0, 'APPROVED': 0, 'REJECTED': 0};
+       for (final row in data as List) {
+         final status = row['status'] as String?;
+-        if (status != null && counts.containsKey(status)) {
+-          counts[status] = (counts[status] ?? 0) + 1;
+-        }
++        if (status != null && counts.containsKey(status)) {
++          counts[status] = (counts[status] ?? 0) + 1;
++        }
+       }
+       return counts;
