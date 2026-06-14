@@ -1,0 +1,4 @@
+## 2024-06-14 - Hardcoded Authentication Bypass
+**Vulnerability:** Hardcoded test credentials ('9876543210' / 'admin123') in the offline login fallback mechanism allowed unauthorized access, acting as an authentication bypass backdoor.
+**Learning:** Offline fallbacks intended for testing or network failure scenarios can inadvertently become critical vulnerabilities if they bypass real authentication checks or contain hardcoded credentials.
+**Prevention:** Never implement hardcoded credentials or bypasses in authentication mechanisms, including offline modes. Fail securely by explicitly disabling login when authentication services are unreachable.
