@@ -1,0 +1,3 @@
+## 2024-06-14 - Tooltips for Dynamic Theme and Visibility Toggles in Flutter
+**Learning:** In this Flutter app (`gkk_admin_app`), icon-only buttons (`IconButton`) used for dynamic state toggling (like light/dark mode and password visibility) were lacking basic tooltips, which are critical for screen reader users to understand the current state and the action the button will perform.
+**Action:** When working with dynamic state toggles in Flutter `IconButton` widgets, always ensure a `tooltip` property is defined and that the text dynamically updates based on the current state (e.g., `tooltip: isDark ? 'Switch to light mode' : 'Switch to dark mode'`) to provide accurate context.
