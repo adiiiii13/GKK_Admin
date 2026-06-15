@@ -11,8 +11,8 @@ const transporter = nodemailer.createTransport({
   port: 587,
   secure: false,
   auth: {
-    user: 'gharkakhanasupport@gmail.com',
-    pass: 'tfkq jmwv dzoh rxrd',
+    user: process.env.SMTP_USERNAME, // Securely load from environment variables
+    pass: process.env.SMTP_PASSWORD, // Securely load from environment variables
   },
 });
 
