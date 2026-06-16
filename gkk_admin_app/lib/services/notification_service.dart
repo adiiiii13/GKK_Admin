@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:googleapis_auth/auth_io.dart';
-import '../credentials.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 /// FCM Push Notification Service for sending notifications to all app users.
 ///
@@ -65,15 +65,19 @@ class NotificationService extends ChangeNotifier {
     notifyListeners();
 
     try {
-      // 1. Authenticate with service account
-      final credentials = ServiceAccountCredentials.fromJson(
-        serviceAccountJson,
-      );
+      // 1. Authenticate with service account from env
+      final envJson = dotenv.env['FIREBASE_SERVICE_ACCOUNT_JSON'];
+      if (envJson == null || envJson.isEmpty) {
+        throw Exception("Missing FIREBASE_SERVICE_ACCOUNT_JSON in .env file");
+      }
+      final Map<String, dynamic> serviceAccountData = jsonDecode(envJson);
+
+      final credentials = ServiceAccountCredentials.fromJson(serviceAccountData);
       final scopes = ['https://www.googleapis.com/auth/firebase.messaging'];
       final client = await clientViaServiceAccount(credentials, scopes);
 
       // 2. Build FCM v1 API endpoint
-      final projectId = serviceAccountJson['project_id'];
+      final projectId = serviceAccountData['project_id'];
       final uri = Uri.parse(
         'https://fcm.googleapis.com/v1/projects/$projectId/messages:send',
       );
