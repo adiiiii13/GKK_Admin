@@ -1,0 +1,3 @@
+## 2024-06-17 - Add Dynamic Tooltips to Password Visibility Toggle
+**Learning:** For screen reader users, the 'obscureText' toggle on password fields is confusing if the tooltip or ARIA equivalent isn't dynamically updated to match the current state. Static tooltips or missing tooltips prevent users from knowing if their password is currently visible.
+**Action:** When adding or maintaining toggles for sensitive data visibility, always ensure a dynamic `tooltip` is provided that clearly communicates the resulting action of a click (e.g., 'Show password' vs 'Hide password') rather than a static description.
