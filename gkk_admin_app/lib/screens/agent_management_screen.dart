@@ -36,50 +36,47 @@ class _AgentManagementScreenState extends State<AgentManagementScreen> {
 
       // Extract unique agents
       final Map<String, Map<String, dynamic>> uniqueAgents = {};
+      final Set<String> agentIdsToFetch = {};
+
       for (var ticket in tickets) {
         final agentId = ticket['agent_id'];
         if (agentId != null && !uniqueAgents.containsKey(agentId)) {
-          var email = ticket['agent_email'];
-          
-          // If no email in ticket, try to get from support_agents table
-          if (email == null) {
-            try {
-              final agentRecord = await _supportClient
-                  .from('support_agents')
-                  .select('email')
-                  .eq('id', agentId)
-                  .maybeSingle();
-              email = agentRecord?['email'];
-            } catch (e) {
-              // Ignore errors
-            }
-          }
-          
-          final displayEmail = email ?? 'ID: ${agentId.toString().substring(0, 8)}...';
           uniqueAgents[agentId] = {
             'id': agentId,
-            'email': displayEmail,
-            'name': email?.split('@').first ?? 'Agent ${agentId.toString().substring(0, 6)}',
+            'email': ticket['agent_email'],
+            'is_banned': false,
           };
+          agentIdsToFetch.add(agentId);
         }
       }
 
-      // Also try to get ban status from support_agents
-      for (var agentId in uniqueAgents.keys) {
+      if (agentIdsToFetch.isNotEmpty) {
         try {
-          final agentData = await _supportClient
+          // ignore: deprecated_member_use
+          final agentRecords = await _supportClient
               .from('support_agents')
-              .select('is_banned')
-              .eq('id', agentId)
-              .maybeSingle();
-          if (agentData != null) {
-            uniqueAgents[agentId]!['is_banned'] = agentData['is_banned'] ?? false;
-          } else {
-            uniqueAgents[agentId]!['is_banned'] = false;
+              .select('id, email, is_banned')
+              .inFilter('id', agentIdsToFetch.toList());
+
+          for (var record in agentRecords) {
+            final agentId = record['id'];
+            if (uniqueAgents.containsKey(agentId)) {
+              if (uniqueAgents[agentId]!['email'] == null) {
+                uniqueAgents[agentId]!['email'] = record['email'];
+              }
+              uniqueAgents[agentId]!['is_banned'] = record['is_banned'] ?? false;
+            }
           }
         } catch (e) {
-          uniqueAgents[agentId]!['is_banned'] = false;
+          // Ignore errors
         }
+      }
+
+      for (var agentId in uniqueAgents.keys) {
+        final email = uniqueAgents[agentId]!['email'];
+        final displayEmail = email ?? 'ID: ${agentId.toString().substring(0, 8)}...';
+        uniqueAgents[agentId]!['email'] = displayEmail;
+        uniqueAgents[agentId]!['name'] = email?.split('@').first ?? 'Agent ${agentId.toString().substring(0, 6)}';
       }
 
       if (mounted) {
