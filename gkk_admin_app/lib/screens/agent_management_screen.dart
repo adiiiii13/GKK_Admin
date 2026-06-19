@@ -41,44 +41,45 @@ class _AgentManagementScreenState extends State<AgentManagementScreen> {
         if (agentId != null && !uniqueAgents.containsKey(agentId)) {
           var email = ticket['agent_email'];
           
-          // If no email in ticket, try to get from support_agents table
-          if (email == null) {
-            try {
-              final agentRecord = await _supportClient
-                  .from('support_agents')
-                  .select('email')
-                  .eq('id', agentId)
-                  .maybeSingle();
-              email = agentRecord?['email'];
-            } catch (e) {
-              // Ignore errors
-            }
-          }
-          
-          final displayEmail = email ?? 'ID: ${agentId.toString().substring(0, 8)}...';
           uniqueAgents[agentId] = {
             'id': agentId,
-            'email': displayEmail,
+            'email': email, // Temp store raw email, we will populate fallbacks later
             'name': email?.split('@').first ?? 'Agent ${agentId.toString().substring(0, 6)}',
+            'is_banned': false, // Default value
           };
         }
       }
 
-      // Also try to get ban status from support_agents
-      for (var agentId in uniqueAgents.keys) {
+      if (uniqueAgents.isNotEmpty) {
+        final agentIds = uniqueAgents.keys.toList();
         try {
-          final agentData = await _supportClient
+          // Batch fetch agent details to solve N+1 queries (2 queries per agent)
+          // ignore: deprecated_member_use
+          final agentsData = await _supportClient
               .from('support_agents')
-              .select('is_banned')
-              .eq('id', agentId)
-              .maybeSingle();
-          if (agentData != null) {
-            uniqueAgents[agentId]!['is_banned'] = agentData['is_banned'] ?? false;
-          } else {
-            uniqueAgents[agentId]!['is_banned'] = false;
+              .select('id, email, is_banned')
+              .inFilter('id', agentIds);
+
+          for (var agentData in agentsData) {
+            final agentId = agentData['id'];
+            if (uniqueAgents.containsKey(agentId)) {
+              if (uniqueAgents[agentId]!['email'] == null && agentData['email'] != null) {
+                final email = agentData['email'];
+                uniqueAgents[agentId]!['email'] = email;
+                uniqueAgents[agentId]!['name'] = email.toString().split('@').first;
+              }
+              uniqueAgents[agentId]!['is_banned'] = agentData['is_banned'] ?? false;
+            }
           }
         } catch (e) {
-          uniqueAgents[agentId]!['is_banned'] = false;
+          debugPrint('Error fetching batch agent data: $e');
+        }
+
+        // Ensure all agents have a display email fallback
+        for (var agentId in uniqueAgents.keys) {
+          if (uniqueAgents[agentId]!['email'] == null) {
+            uniqueAgents[agentId]!['email'] = 'ID: ${agentId.toString().substring(0, 8)}...';
+          }
         }
       }
 
