@@ -281,18 +281,18 @@ GharKaKhana Admin Team''';
     try {
       if (_supabase == null) return {'PENDING': 0, 'APPROVED': 0, 'REJECTED': 0};
 
-      final data = await _supabase!
-          .from('kitchen_applications')
-          .select('status');
+      // Optimize: Use parallel database-side exact counts instead of O(N) full table fetch
+      final statuses = ['PENDING', 'APPROVED', 'REJECTED'];
+      final futures = statuses.map((status) =>
+        _supabase!.from('kitchen_applications').count(CountOption.exact).eq('status', status)
+      );
 
-      final counts = <String, int>{'PENDING': 0, 'APPROVED': 0, 'REJECTED': 0};
-      for (final row in data as List) {
-        final status = row['status'] as String?;
-        if (status != null && counts.containsKey(status)) {
-          counts[status] = (counts[status] ?? 0) + 1;
-        }
-      }
-      return counts;
+      final results = await Future.wait(futures);
+
+      return {
+        for (var i = 0; i < statuses.length; i++)
+          statuses[i]: results[i],
+      };
     } catch (e) {
       debugPrint('❌ Get counts error: $e');
       return {'PENDING': 0, 'APPROVED': 0, 'REJECTED': 0};
