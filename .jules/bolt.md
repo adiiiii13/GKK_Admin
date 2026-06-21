@@ -1,0 +1,3 @@
+## 2024-06-21 - Supabase aggregate count to prevent N+1 query performance bottleneck
+**Learning:** In Supabase Dart SDK, selecting large arrays of rows just to retrieve their lengths (e.g., `allTickets = await client.from('support_tickets').select().eq(...)` followed by `allTickets.length` and looping to count statuses) downloads unnecessary data to the client, leading to O(N) network transfer overhead and memory use.
+**Action:** Use `.count(CountOption.exact)` directly to get an integer result on the server side instead of returning and processing large data payloads in memory. For multiple counts, use `Future.wait([future1, future2...])` to issue aggregate count queries concurrently.
