@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:googleapis_auth/auth_io.dart';
-import '../credentials.dart';
 
 /// FCM Push Notification Service for sending notifications to all app users.
 ///
@@ -66,6 +66,20 @@ class NotificationService extends ChangeNotifier {
 
     try {
       // 1. Authenticate with service account
+      final envJson = dotenv.env['FIREBASE_SERVICE_ACCOUNT_JSON'];
+      if (envJson == null || envJson.isEmpty) {
+        throw Exception("FIREBASE_SERVICE_ACCOUNT_JSON not found in .env");
+      }
+
+      Map<String, dynamic> serviceAccountJson;
+      try {
+        serviceAccountJson = jsonDecode(envJson);
+      } catch (e) {
+        throw Exception(
+          "Invalid JSON format in FIREBASE_SERVICE_ACCOUNT_JSON: $e",
+        );
+      }
+
       final credentials = ServiceAccountCredentials.fromJson(
         serviceAccountJson,
       );
@@ -84,7 +98,7 @@ class NotificationService extends ChangeNotifier {
         "body": body,
         "click_action": "FLUTTER_NOTIFICATION_CLICK",
       };
-      
+
       // Add image URL if provided
       if (imageUrl != null && imageUrl.isNotEmpty) {
         dataPayload["image_url"] = imageUrl;
@@ -100,9 +114,7 @@ class NotificationService extends ChangeNotifier {
             // Send as DATA message (not notification) so we can personalize @user
             "data": dataPayload,
             // Android-specific config for high priority delivery
-            "android": {
-              "priority": "high",
-            },
+            "android": {"priority": "high"},
           },
         }),
       );
