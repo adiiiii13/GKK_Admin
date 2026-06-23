@@ -411,6 +411,7 @@ class _DashboardScreenState extends State<DashboardScreen>
         Builder(
           builder: (buttonContext) {
             return IconButton(
+              tooltip: isDark ? 'Switch to light mode' : 'Switch to dark mode',
               icon: Icon(
                 isDark ? Icons.light_mode : Icons.dark_mode,
                 color: const Color(0xFF2da832),
@@ -426,6 +427,7 @@ class _DashboardScreenState extends State<DashboardScreen>
           },
         ),
         IconButton(
+          tooltip: 'Log out',
           icon: const Icon(Icons.logout, color: Color(0xFFE63946)),
           onPressed: _logout,
         ),
