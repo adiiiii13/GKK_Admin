@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:googleapis_auth/auth_io.dart';
-import '../credentials.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 /// FCM Push Notification Service for sending notifications to all app users.
 ///
@@ -66,14 +66,20 @@ class NotificationService extends ChangeNotifier {
 
     try {
       // 1. Authenticate with service account
-      final credentials = ServiceAccountCredentials.fromJson(
-        serviceAccountJson,
-      );
+      final serviceAccountString = dotenv.env['FIREBASE_SERVICE_ACCOUNT_JSON'];
+      if (serviceAccountString == null || serviceAccountString.isEmpty) {
+        throw Exception("FIREBASE_SERVICE_ACCOUNT_JSON is not set in .env");
+      }
+
+      final serviceAccountMap =
+          jsonDecode(serviceAccountString) as Map<String, dynamic>;
+
+      final credentials = ServiceAccountCredentials.fromJson(serviceAccountMap);
       final scopes = ['https://www.googleapis.com/auth/firebase.messaging'];
       final client = await clientViaServiceAccount(credentials, scopes);
 
       // 2. Build FCM v1 API endpoint
-      final projectId = serviceAccountJson['project_id'];
+      final projectId = serviceAccountMap['project_id'];
       final uri = Uri.parse(
         'https://fcm.googleapis.com/v1/projects/$projectId/messages:send',
       );
@@ -84,7 +90,7 @@ class NotificationService extends ChangeNotifier {
         "body": body,
         "click_action": "FLUTTER_NOTIFICATION_CLICK",
       };
-      
+
       // Add image URL if provided
       if (imageUrl != null && imageUrl.isNotEmpty) {
         dataPayload["image_url"] = imageUrl;
@@ -100,9 +106,7 @@ class NotificationService extends ChangeNotifier {
             // Send as DATA message (not notification) so we can personalize @user
             "data": dataPayload,
             // Android-specific config for high priority delivery
-            "android": {
-              "priority": "high",
-            },
+            "android": {"priority": "high"},
           },
         }),
       );
