@@ -8,6 +8,7 @@ import 'package:crypto/crypto.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:device_info_plus/device_info_plus.dart';
+import 'package:bcrypt/bcrypt.dart';
 
 /// Admin model for authentication
 class AdminUser {
@@ -92,8 +93,8 @@ class SupabaseAuthService extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Hash password using SHA-256
-  String _hashPassword(String password) {
+  /// Hash password using SHA-256 (Legacy)
+  String _hashLegacyPassword(String password) {
     final bytes = utf8.encode(password);
     final digest = sha256.convert(bytes);
     return digest.toString();
@@ -149,7 +150,7 @@ class SupabaseAuthService extends ChangeNotifier {
       }
 
       // Hash password and create admin
-      final hashedPassword = _hashPassword(password);
+      final hashedPassword = BCrypt.hashpw(password, BCrypt.gensalt());
       final id = DateTime.now().millisecondsSinceEpoch.toString();
 
       final adminData = {
@@ -241,11 +242,38 @@ class SupabaseAuthService extends ChangeNotifier {
         return (success: false, message: 'Your admin access has been revoked.');
       }
 
-      // Verify password (compare SHA256 hash)
-      final hashedPassword = _hashPassword(password);
-      if (result['password_hash'] != hashedPassword) {
+      // Verify password
+      final storedHash = result['password_hash'] as String;
+      bool passwordMatches = false;
+      bool needsUpgrade = false;
+
+      try {
+        passwordMatches = BCrypt.checkpw(password, storedHash);
+      } catch (e) {
+        // Fallback to legacy SHA-256 hash if BCrypt format is invalid
+        final legacyHashedPassword = _hashLegacyPassword(password);
+        if (storedHash == legacyHashedPassword) {
+          passwordMatches = true;
+          needsUpgrade = true;
+        }
+      }
+
+      if (!passwordMatches) {
         debugPrint('Password mismatch for ${result['id']}');
         return (success: false, message: 'Incorrect password');
+      }
+
+      if (needsUpgrade) {
+        try {
+          final newHash = BCrypt.hashpw(password, BCrypt.gensalt());
+          await _supabase!
+              .from('admins')
+              .update({'password_hash': newHash})
+              .eq('id', result['id']);
+          debugPrint('Successfully upgraded password hash to bcrypt');
+        } catch (e) {
+          debugPrint('Failed to upgrade password hash: $e');
+        }
       }
 
       // Create local admin user
