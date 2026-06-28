@@ -446,22 +446,6 @@ class _LoginScreenState extends State<LoginScreen>
         ),
         const SizedBox(height: 24),
         _buildGoogleButton(),
-        const SizedBox(height: 16),
-        // Dev Login Button for Testing
-        TextButton.icon(
-          onPressed: () {
-            Navigator.pushReplacementNamed(context, '/dashboard');
-          },
-          icon: const Icon(Icons.developer_mode, size: 16, color: Colors.orange),
-          label: const Text(
-            'Dev Login (Skip Auth)',
-            style: TextStyle(
-              color: Colors.orange,
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ),
       ],
     );
   }
