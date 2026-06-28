@@ -36,49 +36,55 @@ class _AgentManagementScreenState extends State<AgentManagementScreen> {
 
       // Extract unique agents
       final Map<String, Map<String, dynamic>> uniqueAgents = {};
+      final List<String> agentIds = [];
+
       for (var ticket in tickets) {
         final agentId = ticket['agent_id'];
         if (agentId != null && !uniqueAgents.containsKey(agentId)) {
-          var email = ticket['agent_email'];
-          
-          // If no email in ticket, try to get from support_agents table
-          if (email == null) {
-            try {
-              final agentRecord = await _supportClient
-                  .from('support_agents')
-                  .select('email')
-                  .eq('id', agentId)
-                  .maybeSingle();
-              email = agentRecord?['email'];
-            } catch (e) {
-              // Ignore errors
-            }
-          }
-          
-          final displayEmail = email ?? 'ID: ${agentId.toString().substring(0, 8)}...';
           uniqueAgents[agentId] = {
             'id': agentId,
-            'email': displayEmail,
-            'name': email?.split('@').first ?? 'Agent ${agentId.toString().substring(0, 6)}',
+            'ticket_email': ticket['agent_email'],
           };
+          agentIds.add(agentId);
         }
       }
 
-      // Also try to get ban status from support_agents
-      for (var agentId in uniqueAgents.keys) {
+      if (agentIds.isNotEmpty) {
         try {
-          final agentData = await _supportClient
+          // ⚡ Bolt: Replaced multiple N+1 queries with a single query using .inFilter() for better performance
+          final agentsData = await _supportClient
               .from('support_agents')
-              .select('is_banned')
-              .eq('id', agentId)
-              .maybeSingle();
-          if (agentData != null) {
-            uniqueAgents[agentId]!['is_banned'] = agentData['is_banned'] ?? false;
-          } else {
-            uniqueAgents[agentId]!['is_banned'] = false;
+              .select('id, email, is_banned')
+              .inFilter('id', agentIds);
+
+          final agentDataMap = { for (var item in agentsData) item['id']: item };
+
+          for (var agentId in agentIds) {
+            final ticketEmail = uniqueAgents[agentId]!['ticket_email'];
+            final agentData = agentDataMap[agentId];
+
+            final email = ticketEmail ?? agentData?['email'];
+            final displayEmail = email ?? 'ID: ${agentId.toString().substring(0, 8)}...';
+
+            uniqueAgents[agentId] = {
+              'id': agentId,
+              'email': displayEmail,
+              'name': email?.split('@').first ?? 'Agent ${agentId.toString().substring(0, 6)}',
+              'is_banned': agentData?['is_banned'] ?? false,
+            };
           }
         } catch (e) {
-          uniqueAgents[agentId]!['is_banned'] = false;
+          for (var agentId in agentIds) {
+            final email = uniqueAgents[agentId]!['ticket_email'];
+            final displayEmail = email ?? 'ID: ${agentId.toString().substring(0, 8)}...';
+
+            uniqueAgents[agentId] = {
+              'id': agentId,
+              'email': displayEmail,
+              'name': email?.split('@').first ?? 'Agent ${agentId.toString().substring(0, 6)}',
+              'is_banned': false,
+            };
+          }
         }
       }
 
