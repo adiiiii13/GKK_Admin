@@ -1,0 +1,59 @@
+<<<<<<< SEARCH
+  Future<void> _loadStats() async {
+    try {
+      final agentId = widget.agent['id'];
+
+      final allTickets = await widget.supportClient
+          .from('support_tickets')
+          .select('id, status')
+          .eq('agent_id', agentId);
+
+      int solved = 0;
+      int active = 0;
+
+      for (var ticket in allTickets) {
+        if (ticket['status'] == 'closed') solved++;
+        if (ticket['status'] == 'active') active++;
+      }
+
+      if (mounted) {
+        setState(() {
+          _ticketsSolved = solved;
+          _ticketsActive = active;
+          _ticketsTotal = allTickets.length;
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      debugPrint('Error loading stats: $e');
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+=======
+  Future<void> _loadStats() async {
+    try {
+      final agentId = widget.agent['id'];
+
+      // ⚡ Bolt Performance Optimization:
+      // Replaced fetching all rows with aggregate count queries to prevent downloading large datasets.
+      // Used Future.wait to execute queries concurrently for faster load times.
+      final futures = await Future.wait([
+        widget.supportClient.from('support_tickets').count(CountOption.exact).eq('agent_id', agentId),
+        widget.supportClient.from('support_tickets').count(CountOption.exact).eq('agent_id', agentId).eq('status', 'closed'),
+        widget.supportClient.from('support_tickets').count(CountOption.exact).eq('agent_id', agentId).eq('status', 'active'),
+      ]);
+
+      if (mounted) {
+        setState(() {
+          _ticketsTotal = futures[0];
+          _ticketsSolved = futures[1];
+          _ticketsActive = futures[2];
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      debugPrint('Error loading stats: $e');
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+>>>>>>> REPLACE
