@@ -1,0 +1,127 @@
+<<<<<<< SEARCH
+  Future<void> _fetchDetails() async {
+    try {
+      // 1. Fetch User Name from User App DB (GKK Basic)
+      final userId = widget.ticket['user_id'];
+      String uName = 'Unknown User';
+
+      if (userId != null) {
+        final userRes = await _userDbClient
+            .from('users')
+            .select('name, email')
+            .eq('id', userId)
+            .maybeSingle();
+
+        if (userRes != null) {
+           uName = userRes['name'] ?? userRes['email'] ?? 'Unknown User';
+        }
+      }
+
+      // 2. Fetch Agent Email - First check if it's stored directly in ticket
+      final agentId = widget.ticket['agent_id'];
+      final ticketAgentEmail = widget.ticket['agent_email'];
+      String aEmail = 'Unassigned';
+
+      if (ticketAgentEmail != null && ticketAgentEmail.toString().isNotEmpty) {
+         // Use email stored directly in ticket
+         aEmail = ticketAgentEmail;
+      } else if (agentId != null) {
+         // Fallback: Query support_agents table
+         final agentRes = await widget.client
+             .from('support_agents')
+             .select('email, name')
+             .eq('id', agentId)
+             .maybeSingle();
+
+         if (agentRes != null) {
+            aEmail = agentRes['email'] ?? agentRes['name'] ?? 'Agent';
+         } else {
+            aEmail = 'Agent: ${agentId.toString().substring(0,6)}...';
+         }
+      }
+
+      if (mounted) {
+        setState(() {
+          _userName = uName;
+          _agentEmail = aEmail;
+        });
+      }
+    } catch (e) {
+      debugPrint('Error fetching details: $e');
+      if (mounted) {
+        setState(() {
+           _userName = 'Error';
+           _agentEmail = 'Error';
+        });
+      }
+    }
+  }
+=======
+  Future<void> _fetchDetails() async {
+    try {
+      final userId = widget.ticket['user_id'];
+      final agentId = widget.ticket['agent_id'];
+      final ticketAgentEmail = widget.ticket['agent_email'];
+
+      // ⚡ Bolt Performance Optimization:
+      // Parallelized independent database queries using Future.wait
+      // to reduce total wait time when opening chat history.
+      Future<Map<String, dynamic>?> fetchUser() async {
+        if (userId != null) {
+          return await _userDbClient
+              .from('users')
+              .select('name, email')
+              .eq('id', userId)
+              .maybeSingle();
+        }
+        return null;
+      }
+
+      Future<Map<String, dynamic>?> fetchAgent() async {
+        if (ticketAgentEmail == null || ticketAgentEmail.toString().isEmpty) {
+          if (agentId != null) {
+            return await widget.client
+                .from('support_agents')
+                .select('email, name')
+                .eq('id', agentId)
+                .maybeSingle();
+          }
+        }
+        return null;
+      }
+
+      final results = await Future.wait([fetchUser(), fetchAgent()]);
+      final userRes = results[0];
+      final agentRes = results[1];
+
+      String uName = 'Unknown User';
+      if (userRes != null) {
+         uName = userRes['name'] ?? userRes['email'] ?? 'Unknown User';
+      }
+
+      String aEmail = 'Unassigned';
+      if (ticketAgentEmail != null && ticketAgentEmail.toString().isNotEmpty) {
+         aEmail = ticketAgentEmail;
+      } else if (agentRes != null) {
+         aEmail = agentRes['email'] ?? agentRes['name'] ?? 'Agent';
+      } else if (agentId != null) {
+         aEmail = 'Agent: ${agentId.toString().substring(0,6)}...';
+      }
+
+      if (mounted) {
+        setState(() {
+          _userName = uName;
+          _agentEmail = aEmail;
+        });
+      }
+    } catch (e) {
+      debugPrint('Error fetching details: $e');
+      if (mounted) {
+        setState(() {
+           _userName = 'Error';
+           _agentEmail = 'Error';
+        });
+      }
+    }
+  }
+>>>>>>> REPLACE
