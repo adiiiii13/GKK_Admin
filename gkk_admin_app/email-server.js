@@ -6,13 +6,14 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+// Security: load credentials securely from environment variables
 const transporter = nodemailer.createTransport({
   host: 'smtp.gmail.com',
   port: 587,
   secure: false,
   auth: {
-    user: 'gharkakhanasupport@gmail.com',
-    pass: 'tfkq jmwv dzoh rxrd',
+    user: process.env.SMTP_USERNAME,
+    pass: process.env.SMTP_PASSWORD,
   },
 });
 
