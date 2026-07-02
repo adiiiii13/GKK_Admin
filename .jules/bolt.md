@@ -1,0 +1,3 @@
+## 2024-07-02 - Optimize Supabase Count Queries
+**Learning:** The Supabase Dart SDK can perform aggregate queries using `.count(CountOption.exact)` directly to avoid downloading all row payloads into memory (O(N) network overhead), especially when dealing with status counts in dashboards.
+**Action:** Always prefer `Future.wait` and `.count(CountOption.exact)` over fetching entire collections and iterating via `select()` when only an integer count is needed.
