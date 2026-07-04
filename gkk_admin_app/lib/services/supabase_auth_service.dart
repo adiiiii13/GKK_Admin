@@ -290,19 +290,13 @@ class SupabaseAuthService extends ChangeNotifier {
     String phone,
     String password,
   ) async {
-    if (phone == '9876543210' && password == 'admin123') {
-      _currentAdmin = AdminUser(
-        id: 'local_admin',
-        phone: phone,
-        name: 'Admin',
-        createdAt: DateTime.now(),
-      );
-      await _cacheAdmin(_currentAdmin!);
-      await _prefs.setBool('isLoggedIn', true);
-      notifyListeners();
-      return (success: true, message: 'Login successful (offline mode)');
-    }
-    return (success: false, message: 'Invalid credentials');
+    // Security Fix: Removed hardcoded offline credentials to prevent auth bypass.
+    // Unconditionally return a secure failure message to disable offline login.
+    return (
+      success: false,
+      message:
+          'Offline login is disabled for security reasons. Please connect to the internet.',
+    );
   }
 
   /// Logout
