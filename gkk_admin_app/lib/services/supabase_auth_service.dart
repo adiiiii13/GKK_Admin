@@ -8,6 +8,7 @@ import 'package:crypto/crypto.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:device_info_plus/device_info_plus.dart';
+import 'package:bcrypt/bcrypt.dart';
 
 /// Admin model for authentication
 class AdminUser {
@@ -92,11 +93,16 @@ class SupabaseAuthService extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Hash password using SHA-256
-  String _hashPassword(String password) {
+  /// Hash legacy password using SHA-256
+  String _hashLegacyPassword(String password) {
     final bytes = utf8.encode(password);
     final digest = sha256.convert(bytes);
     return digest.toString();
+  }
+
+  /// Hash password using bcrypt
+  String _hashPassword(String password) {
+    return BCrypt.hashpw(password, BCrypt.gensalt());
   }
 
   /// Load cached admin from SharedPreferences
@@ -241,9 +247,32 @@ class SupabaseAuthService extends ChangeNotifier {
         return (success: false, message: 'Your admin access has been revoked.');
       }
 
-      // Verify password (compare SHA256 hash)
-      final hashedPassword = _hashPassword(password);
-      if (result['password_hash'] != hashedPassword) {
+      // Verify password (supports both bcrypt and legacy SHA-256)
+      final storedHash = result['password_hash'] as String;
+      bool isPasswordCorrect = false;
+
+      if (storedHash.startsWith('\$2a\$') || storedHash.startsWith('\$2b\$') || storedHash.startsWith('\$2y\$')) {
+        isPasswordCorrect = BCrypt.checkpw(password, storedHash);
+      } else {
+        // Fallback to legacy SHA-256
+        final legacyHashedPassword = _hashLegacyPassword(password);
+        if (storedHash == legacyHashedPassword) {
+          isPasswordCorrect = true;
+          // Silently migrate legacy hash to bcrypt
+          final newBcryptHash = _hashPassword(password);
+          try {
+            await _supabase!
+                .from('admins')
+                .update({'password_hash': newBcryptHash})
+                .eq('id', result['id']);
+            debugPrint('Silently migrated password hash to bcrypt for ${result['id']}');
+          } catch (e) {
+            debugPrint('Failed to migrate password hash: $e');
+          }
+        }
+      }
+
+      if (!isPasswordCorrect) {
         debugPrint('Password mismatch for ${result['id']}');
         return (success: false, message: 'Incorrect password');
       }
