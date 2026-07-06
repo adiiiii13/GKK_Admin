@@ -281,18 +281,20 @@ GharKaKhana Admin Team''';
     try {
       if (_supabase == null) return {'PENDING': 0, 'APPROVED': 0, 'REJECTED': 0};
 
-      final data = await _supabase!
-          .from('kitchen_applications')
-          .select('status');
+      // ⚡ Bolt Performance Optimization:
+      // Replaced O(N) data download (.select()) with O(1) concurrent aggregate counts
+      // (.count(CountOption.exact)) to reduce network payload and improve load times.
+      final futures = await Future.wait([
+        _supabase!.from('kitchen_applications').count(CountOption.exact).eq('status', 'PENDING'),
+        _supabase!.from('kitchen_applications').count(CountOption.exact).eq('status', 'APPROVED'),
+        _supabase!.from('kitchen_applications').count(CountOption.exact).eq('status', 'REJECTED'),
+      ]);
 
-      final counts = <String, int>{'PENDING': 0, 'APPROVED': 0, 'REJECTED': 0};
-      for (final row in data as List) {
-        final status = row['status'] as String?;
-        if (status != null && counts.containsKey(status)) {
-          counts[status] = (counts[status] ?? 0) + 1;
-        }
-      }
-      return counts;
+      return {
+        'PENDING': futures[0],
+        'APPROVED': futures[1],
+        'REJECTED': futures[2],
+      };
     } catch (e) {
       debugPrint('❌ Get counts error: $e');
       return {'PENDING': 0, 'APPROVED': 0, 'REJECTED': 0};
