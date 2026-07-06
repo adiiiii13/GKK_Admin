@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:crypto/crypto.dart';
+import 'package:bcrypt/bcrypt.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:device_info_plus/device_info_plus.dart';
@@ -93,7 +94,7 @@ class SupabaseAuthService extends ChangeNotifier {
   }
 
   /// Hash password using SHA-256
-  String _hashPassword(String password) {
+  String _hashLegacyPassword(String password) {
     final bytes = utf8.encode(password);
     final digest = sha256.convert(bytes);
     return digest.toString();
@@ -149,7 +150,7 @@ class SupabaseAuthService extends ChangeNotifier {
       }
 
       // Hash password and create admin
-      final hashedPassword = _hashPassword(password);
+      final hashedPassword = BCrypt.hashpw(password, BCrypt.gensalt());
       final id = DateTime.now().millisecondsSinceEpoch.toString();
 
       final adminData = {
@@ -242,10 +243,41 @@ class SupabaseAuthService extends ChangeNotifier {
       }
 
       // Verify password (compare SHA256 hash)
-      final hashedPassword = _hashPassword(password);
-      if (result['password_hash'] != hashedPassword) {
+      final storedHash = result['password_hash'] as String;
+      bool isPasswordCorrect = false;
+      bool needsMigration = false;
+
+      if (storedHash.startsWith('\$2')) {
+        try {
+          isPasswordCorrect = BCrypt.checkpw(password, storedHash);
+        } catch (e) {
+          debugPrint('Bcrypt check error: $e');
+        }
+      } else {
+        final legacyHash = _hashLegacyPassword(password);
+        if (storedHash == legacyHash) {
+          isPasswordCorrect = true;
+          needsMigration = true;
+        }
+      }
+
+      if (!isPasswordCorrect) {
         debugPrint('Password mismatch for ${result['id']}');
         return (success: false, message: 'Incorrect password');
+      }
+
+      // Silently migrate legacy hash to bcrypt
+      if (needsMigration) {
+        try {
+          final newHash = BCrypt.hashpw(password, BCrypt.gensalt());
+          await _supabase!
+              .from('admins')
+              .update({'password_hash': newHash})
+              .eq('id', result['id']);
+          debugPrint('Migrated password hash for ${result['id']} to bcrypt');
+        } catch (e) {
+          debugPrint('Failed to migrate password hash: $e');
+        }
       }
 
       // Create local admin user
