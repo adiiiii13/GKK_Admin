@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:googleapis_auth/auth_io.dart';
-import '../credentials.dart';
 
 /// FCM Push Notification Service for sending notifications to all app users.
 ///
@@ -66,6 +66,18 @@ class NotificationService extends ChangeNotifier {
 
     try {
       // 1. Authenticate with service account
+      final String? serviceAccountStr = dotenv.env['FIREBASE_SERVICE_ACCOUNT_JSON'];
+      if (serviceAccountStr == null || serviceAccountStr.isEmpty) {
+        throw Exception("FIREBASE_SERVICE_ACCOUNT_JSON not found in .env");
+      }
+
+      Map<String, dynamic> serviceAccountJson;
+      try {
+        serviceAccountJson = jsonDecode(serviceAccountStr);
+      } catch (e) {
+        throw Exception("FIREBASE_SERVICE_ACCOUNT_JSON is not valid JSON: $e");
+      }
+
       final credentials = ServiceAccountCredentials.fromJson(
         serviceAccountJson,
       );
