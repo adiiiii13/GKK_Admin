@@ -422,6 +422,7 @@ class _AdminVerificationScreenState extends State<AdminVerificationScreen>
               isDark: isDark,
               obscureText: _obscurePassword,
               suffixIcon: IconButton(
+                tooltip: _obscurePassword ? 'Show password' : 'Hide password',
                 icon: Icon(
                   _obscurePassword
                       ? Icons.visibility_outlined
