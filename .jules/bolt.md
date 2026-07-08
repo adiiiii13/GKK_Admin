@@ -1,0 +1,3 @@
+## 2024-07-08 - Resolve N+1 Query Bottleneck in Supabase Dart SDK
+**Learning:** Using `.select().eq()` in loops creates severe N+1 network request bottlenecks. In `supabase_flutter: ^2.3.0`, this can be resolved by collecting IDs and issuing a single batch query using `.inFilter('id', idList)`.
+**Action:** Always inspect loops containing database queries and refactor them into batched queries using `.inFilter()` or similar operators to fetch related entities in a single request.
