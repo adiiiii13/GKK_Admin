@@ -34,52 +34,52 @@ class _AgentManagementScreenState extends State<AgentManagementScreen> {
           .select('agent_id, agent_email')
           .not('agent_id', 'is', null);
 
-      // Extract unique agents
-      final Map<String, Map<String, dynamic>> uniqueAgents = {};
+      // ⚡ Bolt: Resolve N+1 performance bottleneck by batching agent lookups
+      // Extract unique agent IDs
+      final Set<String> agentIds = {};
+      final Map<String, String?> ticketEmails = {};
+
       for (var ticket in tickets) {
         final agentId = ticket['agent_id'];
-        if (agentId != null && !uniqueAgents.containsKey(agentId)) {
-          var email = ticket['agent_email'];
-          
-          // If no email in ticket, try to get from support_agents table
-          if (email == null) {
-            try {
-              final agentRecord = await _supportClient
-                  .from('support_agents')
-                  .select('email')
-                  .eq('id', agentId)
-                  .maybeSingle();
-              email = agentRecord?['email'];
-            } catch (e) {
-              // Ignore errors
-            }
+        if (agentId != null) {
+          agentIds.add(agentId.toString());
+          if (ticket['agent_email'] != null) {
+            ticketEmails[agentId.toString()] = ticket['agent_email'].toString();
           }
-          
-          final displayEmail = email ?? 'ID: ${agentId.toString().substring(0, 8)}...';
-          uniqueAgents[agentId] = {
-            'id': agentId,
-            'email': displayEmail,
-            'name': email?.split('@').first ?? 'Agent ${agentId.toString().substring(0, 6)}',
-          };
         }
       }
 
-      // Also try to get ban status from support_agents
-      for (var agentId in uniqueAgents.keys) {
+      final Map<String, Map<String, dynamic>> uniqueAgents = {};
+      Map<String, dynamic> agentDetailsMap = {};
+
+      if (agentIds.isNotEmpty) {
         try {
-          final agentData = await _supportClient
+          // Batch fetch all missing emails and ban statuses in a single query
+          final agentsData = await _supportClient
               .from('support_agents')
-              .select('is_banned')
-              .eq('id', agentId)
-              .maybeSingle();
-          if (agentData != null) {
-            uniqueAgents[agentId]!['is_banned'] = agentData['is_banned'] ?? false;
-          } else {
-            uniqueAgents[agentId]!['is_banned'] = false;
+              .select('id, email, is_banned')
+              .inFilter('id', agentIds.toList());
+
+          for (var agent in agentsData) {
+            agentDetailsMap[agent['id'].toString()] = agent;
           }
         } catch (e) {
-          uniqueAgents[agentId]!['is_banned'] = false;
+          debugPrint('Error batch loading agent details: $e');
         }
+      }
+
+      for (var agentId in agentIds) {
+        final agentDetails = agentDetailsMap[agentId];
+        final email = ticketEmails[agentId] ?? agentDetails?['email'];
+        final displayEmail = email ?? 'ID: ${agentId.substring(0, 8)}...';
+        final isBanned = agentDetails?['is_banned'] == true;
+
+        uniqueAgents[agentId] = {
+          'id': agentId,
+          'email': displayEmail,
+          'name': email?.split('@').first ?? 'Agent ${agentId.substring(0, 6)}',
+          'is_banned': isBanned,
+        };
       }
 
       if (mounted) {
